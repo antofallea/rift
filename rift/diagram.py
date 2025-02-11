@@ -1,0 +1,88 @@
+"""Reduced ordered binary decision diagrams. Handles are local to one arena."""
+
+from collections.abc import Iterable
+from typing import NamedTuple
+
+
+class LimitExceeded(RuntimeError):
+    """The exact operation could not complete within a configured limit."""
+
+
+class Node(NamedTuple):
+    level: int
+    low: int
+    high: int
+
+
+class Diagram:
+    """Append-only arena. Handles 0 and 1 denote false and true respectively."""
+
+    def __init__(self, names: Iterable[str], *, max_nodes: int = 100_000):
+        if isinstance(names, str):
+            raise ValueError("expected an ordered collection of atom names")
+        self.names = tuple(names)
+        if len(self.names) > 160 or any(
+            not isinstance(n, str) or not n.strip() for n in self.names
+        ):
+            raise ValueError("expected up to 160 nonempty atom names")
+        self.order = {name: i for i, name in enumerate(self.names)}
+        if len(self.order) != len(self.names):
+            raise ValueError("duplicate atom")
+        self.max_nodes = max_nodes
+        end = len(self.names)
+        self._nodes = [Node(end, 0, 0), Node(end, 1, 1)]
+        self._unique: dict[Node, int] = {}
+        self._memo: dict[tuple[int, int, int], int] = {}
+
+    @property
+    def size(self) -> int:
+        return len(self._unique)
+
+    def _intern(self, level: int, low: int, high: int) -> int:
+        if low == high:
+            return low
+        node = Node(level, low, high)
+        if node in self._unique:
+            return self._unique[node]
+        if self.size >= self.max_nodes:
+            raise LimitExceeded("decision node limit exceeded")
+        ref = len(self._nodes)
+        self._nodes.append(node)
+        self._unique[node] = ref
+        return ref
+
+    def atom(self, name: str) -> int:
+        if name not in self.order:
+            raise ValueError(f"unknown atom {name!r}")
+        return self._intern(self.order[name], 0, 1)
+
+    def _branch(self, ref: int, level: int) -> tuple[int, int]:
+        node = self._nodes[ref]
+        return (node.low, node.high) if node.level == level else (ref, ref)
+
+    def ite(self, test: int, yes: int, no: int) -> int:
+        """Canonical if-then-else by splitting on the earliest relevant variable."""
+        if test == 1 or yes == no:
+            return yes
+        if test == 0:
+            return no
+        if yes == 1 and no == 0:
+            return test
+        key = (test, yes, no)
+        if key in self._memo:
+            return self._memo[key]
+        level = min(self._nodes[ref].level for ref in key)
+        a, b = self._branch(test, level)
+        c, d = self._branch(yes, level)
+        e, f = self._branch(no, level)
+        result = self._intern(level, self.ite(a, c, e), self.ite(b, d, f))
+        if len(self._memo) >= self.max_nodes * 4:
+            raise LimitExceeded("operation cache limit exceeded")
+        self._memo[key] = result
+        return result
+
+    def both(self, a: int, b: int) -> int:
+        return self.ite(a, b, 0)
+
+    def negate(self, a: int) -> int:
+        return self.ite(a, 0, 1)
