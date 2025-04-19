@@ -86,3 +86,26 @@ class Diagram:
 
     def negate(self, a: int) -> int:
         return self.ite(a, 0, 1)
+
+    def count(self, ref: int) -> int:
+        """Count all assignments, including variables skipped by reduction."""
+        memo: dict[int, int] = {0: 0, 1: 1}
+
+        def visit(root: int, start: int) -> int:
+            level, low, high = self._nodes[root]
+            if root not in memo:
+                memo[root] = visit(low, level + 1) + visit(high, level + 1)
+            return memo[root] << (level - start)
+
+        return visit(ref, 0)
+
+    def witness(self, ref: int) -> dict[str, bool] | None:
+        """Return the lexicographically first satisfying assignment, false first."""
+        if ref == 0:
+            return None
+        values = dict.fromkeys(self.names, False)
+        while ref != 1:
+            level, low, high = self._nodes[ref]
+            values[self.names[level]] = not low
+            ref = low or high
+        return values

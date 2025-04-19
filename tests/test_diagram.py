@@ -21,3 +21,13 @@ class Diagrams(unittest.TestCase):
             d.atom("y")
         with self.assertRaises(ValueError):
             d.atom("z")
+
+    def test_skipped_levels_and_empty_world(self):
+        d = Diagram(["a", "b", "c", "d", "e"])
+        ref = d.ite(d.atom("b"), 1, d.atom("d"))
+        self.assertEqual(d.count(ref), 24)
+        self.assertEqual(d.count(d.negate(ref)), 8)
+        self.assertEqual(d.witness(ref), dict(a=False, b=False, c=False, d=True, e=False))
+        self.assertIsNone(d.witness(0))
+        self.assertEqual(Diagram([]).count(1), 1)
+        self.assertEqual(Diagram([str(i) for i in range(120)]).count(1), 2**120)
