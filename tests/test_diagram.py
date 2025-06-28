@@ -31,3 +31,16 @@ class Diagrams(unittest.TestCase):
         self.assertIsNone(d.witness(0))
         self.assertEqual(Diagram([]).count(1), 1)
         self.assertEqual(Diagram([str(i) for i in range(120)]).count(1), 2**120)
+
+    def test_closest_is_global(self):
+        d = Diagram(["a", "b", "c"])
+        a, b, c = map(d.atom, d.names)
+        yes = d.ite(a, b, d.negate(b))
+        no = d.both(a, d.both(d.negate(b), c))
+        distance, first, second = d.closest(yes, no)
+        self.assertEqual(distance, 1)
+        self.assertTrue(first["c"])
+        self.assertEqual(second, dict(a=True, b=False, c=True))
+        self.assertIsNone(d.closest(0, 1))
+        with self.assertRaises(LimitExceeded):
+            d.closest(yes, no, max_pairs=1)

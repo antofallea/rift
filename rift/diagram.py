@@ -109,3 +109,34 @@ class Diagram:
             values[self.names[level]] = not low
             ref = low or high
         return values
+
+    def closest(self, left: int, right: int, *, max_pairs: int = 100_000):
+        """Minimize Hamming distance across two *sets* of assignments."""
+        if not left or not right:
+            return None
+        memo = {(1, 1): (0, 0, 0)}
+
+        def solve(a, b):
+            if (a, b) in memo:
+                return memo[a, b]
+            level = min(self._nodes[a].level, self._nodes[b].level)
+            bit = 1 << (len(self.names) - level - 1)
+            candidates = []
+            for x, u in enumerate(self._branch(a, level)):
+                for y, v in enumerate(self._branch(b, level)):
+                    if u and v:
+                        diff, first, second = solve(u, v)
+                        candidates.append((diff + (x != y), first | x * bit, second | y * bit))
+            if len(memo) >= max_pairs:
+                raise LimitExceeded("witness pair limit exceeded")
+            memo[a, b] = min(candidates)
+            return memo[a, b]
+
+        def unpack(mask):
+            return {
+                name: bool(mask & (1 << (len(self.names) - i - 1)))
+                for i, name in enumerate(self.names)
+            }
+
+        distance, first, second = solve(left, right)
+        return distance, unpack(first), unpack(second)
