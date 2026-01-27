@@ -29,3 +29,14 @@ class Queries(unittest.TestCase):
             self.base.assume("choice", "c")
         with self.assertRaises(ValueError):
             self.base.assume("test", "c", 1)
+
+    def test_explanation_and_nearest_opposing_worlds(self):
+        result = self.base.ask("b", explain=True)
+        self.assertEqual(result["changes"], ["a", "b"])
+        self.assertEqual(result["distance"], 2)
+        self.assertTrue(result["witnesses"]["yes"]["b"])
+        state = self.base.assume("noise", "c").assume("sensor", "a")
+        self.assertEqual(state.ask("b", explain=True)["core"], ["choice", "sensor"])
+        self.assertEqual(state.ask(True, explain=True)["core"], [])
+        conflict = state.assume("bug", "b")
+        self.assertEqual(conflict.ask("c", explain=True)["core"], ["choice", "sensor", "bug"])

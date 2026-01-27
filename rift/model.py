@@ -67,8 +67,24 @@ class Snapshot:
         result = dict(status=status, worlds=self.count, yes=self.diagram.count(yes),
                       no=self.diagram.count(no))
         if explain:
-            result["witnesses"] = {
-                "yes": self.diagram.witness(yes),
-                "no": self.diagram.witness(no),
-            }
+            if status == "split":
+                distance, first, second = self.diagram.closest(yes, no)
+                result["distance"] = distance
+                result["changes"] = [k for k in first if first[k] != second[k]]
+            else:
+                first, second = self.diagram.witness(yes), self.diagram.witness(no)
+                contrary = compile_expr(self.diagram, expr)
+                if status == "true":
+                    contrary = self.diagram.negate(contrary)
+                result["core"] = self._core(1 if status == "conflict" else contrary)
+            result["witnesses"] = {"yes": first, "no": second}
         return result
+
+    def _core(self, contrary):
+        """One inclusion-minimal explanation, with ties broken by input order."""
+        kept = list(self.rules)
+        for i in reversed(range(len(kept))):
+            trial = kept[:i] + kept[i + 1:]
+            if self._intersect(trial, contrary) == 0:
+                kept = trial
+        return [label for label, _ in kept]
