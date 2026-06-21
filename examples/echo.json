@@ -1,0 +1,57 @@
+{
+  "atoms": [
+    "iris",
+    "nox",
+    "iris_copy",
+    "nox_copy",
+    "current"
+  ],
+  "rules": {
+    "source": {
+      "one": [
+        "iris",
+        "nox"
+      ]
+    },
+    "iris_recorder": {
+      "implies": [
+        "iris_copy",
+        {
+          "not": "nox_copy"
+        }
+      ]
+    }
+  },
+  "questions": {
+    "archive": {
+      "any": [
+        {
+          "all": [
+            "iris",
+            "iris_copy"
+          ]
+        },
+        {
+          "all": [
+            "nox",
+            "nox_copy"
+          ]
+        }
+      ]
+    },
+    "single": {
+      "not": {
+        "all": [
+          "iris_copy",
+          "nox_copy"
+        ]
+      }
+    },
+    "signal": {
+      "any": [
+        "iris",
+        "nox"
+      ]
+    }
+  }
+}
