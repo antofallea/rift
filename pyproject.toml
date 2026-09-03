@@ -12,3 +12,6 @@ dependencies = []
 
 [tool.setuptools]
 packages = ["rift"]
+
+[project.scripts]
+rift = "rift.__main__:main"
