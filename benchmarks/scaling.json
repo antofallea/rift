@@ -1,0 +1,44 @@
+[
+  {
+    "atoms": 8,
+    "unconstrained": 256,
+    "exactly_one": 8,
+    "allocated_nodes": 25,
+    "nearest_distance": 2
+  },
+  {
+    "atoms": 16,
+    "unconstrained": 65536,
+    "exactly_one": 16,
+    "allocated_nodes": 49,
+    "nearest_distance": 2
+  },
+  {
+    "atoms": 32,
+    "unconstrained": 4294967296,
+    "exactly_one": 32,
+    "allocated_nodes": 97,
+    "nearest_distance": 2
+  },
+  {
+    "atoms": 64,
+    "unconstrained": 18446744073709551616,
+    "exactly_one": 64,
+    "allocated_nodes": 193,
+    "nearest_distance": 2
+  },
+  {
+    "atoms": 128,
+    "unconstrained": 340282366920938463463374607431768211456,
+    "exactly_one": 128,
+    "allocated_nodes": 385,
+    "nearest_distance": 2
+  },
+  {
+    "atoms": 160,
+    "unconstrained": 1461501637330902918203684832716283019655932542976,
+    "exactly_one": 160,
+    "allocated_nodes": 481,
+    "nearest_distance": 2
+  }
+]
