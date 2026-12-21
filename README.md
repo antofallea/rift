@@ -1,5 +1,17 @@
 # RIFT
 
+<p align="left">
+  <a href="https://github.com/antofallea/rift/actions/workflows/checks.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/antofallea/rift/checks.yml?style=for-the-badge&label=CI&logo=githubactions" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/Core_Deps-Zero_(Stdlib)-00c835?style=for-the-badge" alt="Zero Core Dependencies" />
+  <img src="https://img.shields.io/badge/Engine-Exact_ROBDD-7c3aed?style=for-the-badge" alt="Exact ROBDD Engine" />
+  <a href="https://github.com/antofallea/abyss">
+    <img src="https://img.shields.io/badge/Ecosystem-ABYSS_Stack-0ea5e9?style=for-the-badge" alt="ABYSS Stack" />
+  </a>
+</p>
+
 **What remains true across every explanation consistent with the evidence?**
 
 RIFT compiles a finite set of Boolean hypotheses into a reduced ordered binary
